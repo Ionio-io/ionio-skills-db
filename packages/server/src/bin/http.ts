@@ -32,7 +32,7 @@ const { app, mcp } = createApp({
   info: {
     name: SERVER_NAME,
     version: SERVER_VERSION,
-    stdio: { command: 'node', args: [stdioEntry] },
+    stdio: config.hosted ? null : { command: 'node', args: [stdioEntry] },
     live: true,
     root: config.root,
   },

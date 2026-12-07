@@ -5,6 +5,8 @@
  *   HOST          interface the HTTP server binds  (default: 127.0.0.1, local only)
  *   PORT          HTTP port                        (default: 4711)
  *   ALLOWED_HOSTS comma-separated hostnames to accept in Host and Origin headers
+ *   HOSTED        set to 1 on a shared server: the dashboard then offers only the HTTP
+ *                 MCP URL, not a stdio command that runs on the server's own disk
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -24,6 +26,8 @@ export interface ServerConfig {
   host: string;
   port: number;
   allowedHosts: string[] | undefined;
+  /** Served to other machines, so a local stdio command would mean nothing to them. */
+  hosted: boolean;
   /** Built dashboard to serve at `/`, if it exists. */
   dashboardDir: string;
 }
@@ -42,6 +46,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       ?.split(',')
       .map((host) => host.trim())
       .filter(Boolean),
+    hosted: env['HOSTED'] === '1' || env['HOSTED'] === 'true',
     dashboardDir: path.join(root, 'packages', 'dashboard', 'dist'),
   };
 }

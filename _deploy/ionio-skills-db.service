@@ -1,0 +1,27 @@
+# systemd unit for the CAP server: one process serves the dashboard, /api and /mcp.
+# It binds the Docker bridge address so only the Caddy container reaches it (ufw allows
+# 4711 from 172.21.0.0/16 on that bridge); Caddy terminates TLS for the domain.
+# Install: sudo cp _deploy/ionio-skills-db.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now ionio-skills-db
+[Unit]
+Description=Ionio Skills DB (dashboard + MCP)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ionio-skills
+WorkingDirectory=/srv/ionio-skills-db
+Environment=NODE_ENV=production
+Environment=HOST=172.21.0.1
+Environment=PORT=4711
+Environment=ALLOWED_HOSTS=skills.ionio.ai
+Environment=HOSTED=1
+ExecStart=/usr/local/bin/node packages/server/dist/bin/http.js
+Restart=always
+RestartSec=5
+# Node exits 143 on SIGTERM; a normal stop/restart isn't a failure.
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
